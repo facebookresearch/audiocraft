@@ -223,11 +223,10 @@ class LMModel(StreamingModule):
                 condition_tensors: tp.Optional[ConditionTensors] = None,
                 stage: int = -1) -> torch.Tensor:
         """Apply language model on sequence and conditions.
-        Given a tensor of sequence of shape [B, K, S] with K the number of codebooks and
-        S the sequence steps, return the logits with shape [B, card, K, S].
 
         Args:
-            indices (torch.Tensor): Indices of the codes to model.
+            sequence (torch.Tensor): Code indices of shape [B, K, S], where B is
+                the batch size, K the number of codebooks and S the sequence length.
             conditions (list of ConditioningAttributes): Conditions to use when modeling
                 the given codes. Note that when evaluating multiple time with the same conditioning
                 you should pre-compute those and pass them as `condition_tensors`.
@@ -237,7 +236,8 @@ class LMModel(StreamingModule):
                 in which prediction is done in a codebook-by-codebook manner.
                 Takes values in range(n_q), and ignored by default.
         Returns:
-            torch.Tensor: Logits.
+            torch.Tensor: Logits of shape [B, K, S, card], with one score per
+                vocabulary entry along the last dimension.
         """
         B, K, S = sequence.shape
         assert K == self.num_codebooks, "Sequence shape must match the specified number of codebooks"
