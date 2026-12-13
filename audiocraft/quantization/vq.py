@@ -84,6 +84,14 @@ class ResidualVectorQuantizer(BaseQuantizer):
         bw = torch.tensor(n_q * bw_per_q).to(x)
         return QuantizedResult(quantized, codes, bw, penalty=torch.mean(commit_loss))
 
+    def refresh_codebooks_(self):
+        """Recompute active centroids from synchronized EMA sums and counts."""
+        # With quantizer dropout, ranks can have different active sets.
+        if self.q_dropout or not self.training:
+            return
+        for layer in self.vq.layers[:self.n_q]:
+            layer._codebook.update_embedding_()
+
     def encode(self, x: torch.Tensor) -> torch.Tensor:
         """Encode a given input tensor with the specified frame rate at the given bandwidth.
         The RVQ encode method sets the appropriate number of quantizer to use
