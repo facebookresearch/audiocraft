@@ -147,6 +147,11 @@ class CompressionSolver(base.StandardSolver):
 
             # optim
             flashy.distrib.sync_model(self.model)
+            # Averaging local centroids gives each rank equal weight even
+            # when the ranks assigned different numbers of frames to a code.
+            quantizer = self.model.quantizer
+            if flashy.distrib.is_distributed() and isinstance(quantizer, quantization.ResidualVectorQuantizer):
+                quantizer.refresh_codebooks_()
             if self.cfg.optim.max_norm:
                 torch.nn.utils.clip_grad_norm_(
                     self.model.parameters(), self.cfg.optim.max_norm

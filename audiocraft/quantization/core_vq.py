@@ -209,14 +209,17 @@ class EuclideanCodebook(nn.Module):
             ema_inplace(self.cluster_size, embed_onehot.sum(0), self.decay)
             embed_sum = x.t() @ embed_onehot
             ema_inplace(self.embed_avg, embed_sum.t(), self.decay)
-            cluster_size = (
-                laplace_smoothing(self.cluster_size, self.codebook_size, self.epsilon)
-                * self.cluster_size.sum()
-            )
-            embed_normalized = self.embed_avg / cluster_size.unsqueeze(1)
-            self.embed.data.copy_(embed_normalized)
+            self.update_embedding_()
 
         return quantize, embed_ind
+
+    def update_embedding_(self):
+        """Normalize the EMA statistics after a local update or buffer sync."""
+        cluster_size = (
+            laplace_smoothing(self.cluster_size, self.codebook_size, self.epsilon)
+            * self.cluster_size.sum()
+        )
+        self.embed.data.copy_(self.embed_avg / cluster_size.unsqueeze(1))
 
 
 class VectorQuantization(nn.Module):
