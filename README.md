@@ -23,7 +23,11 @@ python -m pip install -e .  # or if you cloned the repo locally (mandatory if yo
 python -m pip install -e '.[wm]'  # if you want to train a watermarking model
 ```
 
-We also recommend having `ffmpeg` installed, either through your system or Anaconda:
+AudioCraft calls the `ffmpeg` executable to write audio files. Install FFmpeg
+and check that `ffmpeg -version` works in the same terminal you use to run
+AudioCraft. On Windows, add the directory containing `ffmpeg.exe` to your
+`PATH` or install FFmpeg in your active Conda environment.
+
 ```bash
 sudo apt-get install ffmpeg
 # Or if you are using Anaconda or Miniconda
